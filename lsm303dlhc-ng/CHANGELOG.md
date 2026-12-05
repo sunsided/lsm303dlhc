@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0](https://github.com/sunsided/lsm303dlhc/compare/v0.4.0...v0.5.0) - 2026-12-05
+
 ### Changed
 
 - [**breaking**] Depends on `lsm303dlhc-registers` 0.3, which is built on `hardware-registers` 0.5.
