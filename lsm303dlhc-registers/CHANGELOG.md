@@ -5,6 +5,8 @@ This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.3.0](https://github.com/sunsided/lsm303dlhc/compare/lsm303dlhc-registers-v0.2.2...lsm303dlhc-registers-v0.3.0) - 2026-12-05
+
 ### Changed
 
 - [**breaking**] Releases the 0.2.2 changes again as 0.3.0. 0.2.2 moved to
