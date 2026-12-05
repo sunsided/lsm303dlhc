@@ -13,9 +13,10 @@ use lsm303dlhc_registers::{Register, WritableRegister};
 /// Async LSM303DLHC driver.
 ///
 /// Mirrors the blocking [`LSM303DLHC`](crate::LSM303DLHC).
-#[allow(non_snake_case)]
 pub struct LSM303DLHC<I2C> {
+    /// The I²C bus that both targets share.
     i2c: I2C,
+    /// The settings that decoding depends on.
     settings: Settings,
 }
 
@@ -28,6 +29,10 @@ where
     /// The accelerometer runs at 400 Hz on all axes at ±2 g, the magnetometer in continuous
     /// mode at 75 Hz and ±1.3 gauss, and the temperature sensor is enabled. All other
     /// registers are reset to their defaults.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::I2c`] if the bus transfer fails.
     pub async fn new(i2c: I2C) -> Result<Self, Error<I2C::Error>> {
         let mut sensor = Self {
             i2c,
@@ -48,6 +53,10 @@ where
 
     /// Attempt to identify the sensor using control registers `IRA_REG_M`, `IRB_REG_M`
     /// and `IRC_REG_M`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::I2c`] if the bus transfer fails.
     pub async fn identify(&mut self) -> Result<bool, Error<I2C::Error>> {
         Ok(is_lsm303dlhc(
             self.read_register().await?,
@@ -57,6 +66,10 @@ where
     }
 
     /// Accelerometer measurements
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::I2c`] if the bus transfer fails.
     pub async fn accel_raw(&mut self) -> Result<I16x3, Error<I2C::Error>> {
         let buffer = self
             .read_accel_registers(accel::RegisterAddress::OUT_X_L_A)
@@ -65,12 +78,20 @@ where
     }
 
     /// Accelerometer measurements in g (standard gravity), at the configured full scale.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::I2c`] if the bus transfer fails.
     pub async fn accel_g(&mut self) -> Result<F32x3, Error<I2C::Error>> {
         let raw = self.accel_raw().await?;
         Ok(self.settings.accel_g(raw))
     }
 
     /// Sets the accelerometer output data rate
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::I2c`] if the bus transfer fails or [`Error::ReservedBitPattern`] if the register holds a reserved bit pattern.
     pub async fn accel_odr(&mut self, odr: AccelOdr) -> Result<(), Error<I2C::Error>> {
         self.modify_register(|reg: ControlRegister1A| reg.with_output_data_rate(odr))
             .await
@@ -84,12 +105,20 @@ where
     /// ## Example use
     /// On an STM32F3 Discovery, set the `PE4` pin to a pull-up input with an interrupt
     /// on a rising edge. The `EXTI4` interrupt handler can then be used to process the event.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::I2c`] if the bus transfer fails.
     pub async fn accel_drdy(&mut self, enable: bool) -> Result<(), Error<I2C::Error>> {
         self.modify_register(|reg: ControlRegister3A| reg.with_i1drdy1(enable))
             .await
     }
 
     /// Changes the `sensitivity` (full scale) of the accelerometer
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::I2c`] if the bus transfer fails.
     pub async fn set_accel_sensitivity(
         &mut self,
         sensitivity: Sensitivity,
@@ -99,6 +128,10 @@ where
     }
 
     /// Magnetometer measurements
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::I2c`] if the bus transfer fails.
     pub async fn mag_raw(&mut self) -> Result<I16x3, Error<I2C::Error>> {
         let buffer = self
             .read_mag_registers(mag::RegisterAddress::OUT_X_H_M)
@@ -107,18 +140,30 @@ where
     }
 
     /// Magnetometer measurements in gauss, at the configured gain.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::I2c`] if the bus transfer fails.
     pub async fn mag_gauss(&mut self) -> Result<F32x3, Error<I2C::Error>> {
         let raw = self.mag_raw().await?;
         Ok(self.settings.mag_gauss(raw))
     }
 
     /// Sets the magnetometer output data rate
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::I2c`] if the bus transfer fails.
     pub async fn mag_odr(&mut self, odr: MagOdr) -> Result<(), Error<I2C::Error>> {
         self.modify_register(|reg: ConfigurationARegisterM| reg.with_data_output_rate(odr))
             .await
     }
 
     /// Sets the magnetometer gain (input field range).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::I2c`] if the bus transfer fails.
     pub async fn set_mag_gain(&mut self, gain: MagGain) -> Result<(), Error<I2C::Error>> {
         self.write_register(ConfigurationBRegisterM::new().with_gain(gain))
             .await
@@ -132,6 +177,10 @@ where
     ///
     /// The temperature reading is relative to an unspecified reference temperature,
     /// most likely 25 °C.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::I2c`] if the bus transfer fails.
     pub async fn temp_raw(&mut self) -> Result<i16, Error<I2C::Error>> {
         // Two reads: auto-increment past IRC_REG_M wraps to CRA_REG_M (datasheet section 5.1.3).
         let high = self
@@ -147,6 +196,10 @@ where
     ///
     /// The datasheet specifies the slope (8 LSB/°C) but no offset; calibrate against a known
     /// temperature to get absolute values.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::I2c`] if the bus transfer fails.
     pub async fn temp_relative_celsius(&mut self) -> Result<f32, Error<I2C::Error>> {
         Ok(temp_relative_celsius(self.temp_raw().await?))
     }
@@ -161,7 +214,7 @@ where
         R: Register,
         Error<I2C::Error>: From<<R as TryFromBits<u8>>::Error>,
     {
-        let mut buffer = [0_u8];
+        let mut buffer = [0_u8; 1];
         self.i2c
             .write_read(
                 *R::DEFAULT_DEVICE_ADDRESS,
@@ -171,10 +224,16 @@ where
             .await
             .map_err(Error::I2c)?;
 
-        Ok(R::try_from_bits(buffer[0])?)
+        let [byte] = buffer;
+
+        Ok(R::try_from_bits(byte)?)
     }
 
     /// Writes a single register.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::I2c`] if the bus transfer fails.
     pub async fn write_register<B, R>(&mut self, register: B) -> Result<(), Error<I2C::Error>>
     where
         B: core::borrow::Borrow<R>,
@@ -184,6 +243,10 @@ where
     }
 
     /// Modifies a single register.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::I2c`] if the bus transfer fails or [`Error::ReservedBitPattern`] if the register holds a reserved bit pattern.
     pub async fn modify_register<F, R>(&mut self, f: F) -> Result<(), Error<I2C::Error>>
     where
         F: FnOnce(R) -> R,
@@ -195,21 +258,30 @@ where
     }
 
     /// Reads an accelerometer register.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::I2c`] if the bus transfer fails.
     pub async fn read_accel_register(
         &mut self,
         reg: accel::RegisterAddress,
     ) -> Result<u8, Error<I2C::Error>> {
-        self.read_accel_registers::<1>(reg).await.map(|b| b[0])
+        self.read_accel_registers::<1>(reg).await.map(|[byte]| byte)
     }
 
     /// Reads a magnetometer register.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::I2c`] if the bus transfer fails.
     pub async fn read_mag_register(
         &mut self,
         reg: mag::RegisterAddress,
     ) -> Result<u8, Error<I2C::Error>> {
-        self.read_mag_registers::<1>(reg).await.map(|b| b[0])
+        self.read_mag_registers::<1>(reg).await.map(|[byte]| byte)
     }
 
+    /// Writes one register and tracks the settings it changes.
     async fn write_raw(&mut self, write: RawWrite) -> Result<(), Error<I2C::Error>> {
         let (device, register, value) = write;
         self.i2c

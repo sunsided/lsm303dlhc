@@ -7,7 +7,23 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- [**breaking**] Depends on `lsm303dlhc-registers` 0.3, which is built on `hardware-registers` 0.5.
+  The register traits in the bounds of `read_register`, `write_register` and `modify_register`
+  come from the new version, so code that names them must use the same version.
+
 ### Internal
+
+- Hardened the repository to the standard of `mpu6050`: pedantic and safety-critical clippy
+  lints, `deny.toml`, typos, REUSE, release-plz instead of cargo-release, CI with Kani, fuzz
+  and MSRV jobs, and the `task ci` entry point.
+- Every fallible method documents its errors. The decoders no longer index buffers.
+- Moved the tests to `tests/it/`, added property tests, a fuzz target and Kani harnesses.
+- Merged the `lsm303dlhc-registers` repository into this one: a workspace with
+  `lsm303dlhc-registers`, `lsm303dlhc-ng` and the new chip model `lsm303dlhc-sim`. The driver
+  depends on the registers crate by path. The tests and the fuzz target run against the chip
+  model on `fake-bus`.
 
 - Removed `#![deny(warnings)]`, so new compiler warnings cannot break docs.rs builds; CI
   still denies warnings.
