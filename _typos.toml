@@ -1,0 +1,15 @@
+# https://github.com/crate-ci/typos/blob/master/docs/reference.md
+[files]
+extend-exclude = [
+  "*.lock",
+  "LICENSES/**",
+  "LICENSE-*",
+]
+
+[default.extend-words]
+# Project-specific words typos flags wrongly, e.g. `ser = "ser"`. Keep each entry justified.
+
+# Register names of the datasheet: INT1_THS_A, INT2_THS_A, CLICK_THS_A (Ths6 to Ths0 are threshold bits).
+ths = "ths"
+
+[default.extend-identifiers]
