@@ -18,7 +18,7 @@ embassy-futures = "0.1.2"
 fake-bus = "0.1.0"
 hardware-registers = "0.5.0"
 proptest = "1.11.0"
-lsm303dlhc-registers = { path = "lsm303dlhc-registers", version = "0.2.1" }
+lsm303dlhc-registers = { path = "lsm303dlhc-registers", version = "0.2.2" }
 lsm303dlhc-sim = { path = "lsm303dlhc-sim" }
 
 [workspace.lints.rust]
