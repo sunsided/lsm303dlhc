@@ -5,6 +5,8 @@ This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.2](https://github.com/sunsided/lsm303dlhc/compare/lsm303dlhc-registers-v0.2.1...lsm303dlhc-registers-v0.2.2) - 2026-12-05
+
 ### Changed
 
 - [**breaking**] Migrated to `hardware-registers` 0.5.0. `REGISTER_ADDRESS` and `Backing` now live

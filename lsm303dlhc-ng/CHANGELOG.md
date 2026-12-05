@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+
 ### Changed
 
 - [**breaking**] Depends on `lsm303dlhc-registers` 0.3, which is built on `hardware-registers` 0.5.
