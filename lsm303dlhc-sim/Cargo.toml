@@ -1,0 +1,20 @@
+[package]
+name = "lsm303dlhc-sim"
+version = "0.0.0"
+description = "A behavioral model of the STMicroelectronics LSM303DLHC for tests and emulation"
+publish = false
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+fake-bus.workspace = true
+lsm303dlhc-registers.workspace = true
+
+[dev-dependencies]
+embassy-futures.workspace = true
