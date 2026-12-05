@@ -7,6 +7,14 @@ This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- [**breaking**] Releases the 0.2.2 changes again as 0.3.0. 0.2.2 moved to
+  `hardware-registers` 0.5, which breaks `lsm303dlhc-registers = "0.2"` users, so it is
+  yanked.
+
+## [0.2.2](https://github.com/sunsided/lsm303dlhc/compare/lsm303dlhc-registers-v0.2.1...lsm303dlhc-registers-v0.2.2) - 2026-12-05
+
+### Changed
+
 - [**breaking**] Migrated to `hardware-registers` 0.5.0. `REGISTER_ADDRESS` and `Backing` now live
   on `hardware_registers::Register<RegisterAddress8, R1>`, so generic code and tests that read
   them need that trait in scope (it is not re-exported in the prelude, which exports this
