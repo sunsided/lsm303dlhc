@@ -115,12 +115,11 @@ impl Sensitivity {
 
     /// Decodes a field value for the generated getter. Every pattern of the field is valid.
     pub(crate) const fn from_bits(value: u8) -> Self {
-        match value {
+        match value & 0b11 {
             0b00 => Sensitivity::G1,
             0b01 => Sensitivity::G2,
             0b10 => Sensitivity::G4,
-            0b11 => Sensitivity::G12,
-            _ => unreachable!(),
+            _ => Sensitivity::G12,
         }
     }
 }
@@ -155,12 +154,11 @@ impl FifoMode {
 
     /// Decodes a field value for the generated getter. Every pattern of the field is valid.
     pub(crate) const fn from_bits(value: u8) -> Self {
-        match value {
+        match value & 0b11 {
             0b00 => FifoMode::Bypass,
             0b01 => FifoMode::FIFO,
             0b10 => FifoMode::Stream,
-            0b11 => FifoMode::Trigger,
-            _ => unreachable!(),
+            _ => FifoMode::Trigger,
         }
     }
 }
@@ -195,12 +193,11 @@ impl HighpassFilterMode {
 
     /// Decodes a field value for the generated getter. Every pattern of the field is valid.
     pub(crate) const fn from_bits(value: u8) -> Self {
-        match value {
+        match value & 0b11 {
             0b00 => HighpassFilterMode::NormalWithReset,
             0b01 => HighpassFilterMode::ReferenceSignal,
             0b10 => HighpassFilterMode::Normal,
-            0b11 => HighpassFilterMode::AutoresetOnInterrupt,
-            _ => unreachable!(),
+            _ => HighpassFilterMode::AutoresetOnInterrupt,
         }
     }
 }

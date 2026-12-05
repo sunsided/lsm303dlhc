@@ -36,7 +36,7 @@ impl MagOdr {
 
     /// Decodes a field value for the generated getter. Every pattern of the field is valid.
     pub(crate) const fn from_bits(value: u8) -> Self {
-        match value {
+        match value & 0b111 {
             0b000 => MagOdr::Hz0_75,
             0b001 => MagOdr::Hz1_5,
             0b010 => MagOdr::Hz3,
@@ -44,8 +44,7 @@ impl MagOdr {
             0b100 => MagOdr::Hz15,
             0b101 => MagOdr::Hz30,
             0b110 => MagOdr::Hz75,
-            0b111 => MagOdr::Hz220,
-            _ => unreachable!(),
+            _ => MagOdr::Hz220,
         }
     }
 }
