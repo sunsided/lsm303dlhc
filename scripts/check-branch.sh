@@ -22,6 +22,7 @@ case "$flow:$branch" in
     exit 0
     ;;
   *:HEAD) exit 0 ;; # detached HEAD (rebase, bisect): nothing to check
+  *:gh-readonly-queue/?*) exit 0 ;; # merge queue: the PR branch was checked when it was queued
 esac
 
 if [ "$flow" = gitflow ]; then
