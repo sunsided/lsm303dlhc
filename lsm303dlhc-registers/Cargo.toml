@@ -1,6 +1,6 @@
 [package]
 name = "lsm303dlhc-registers"
-version = "0.2.2"
+version = "0.2.1"
 categories = ["embedded", "hardware-support", "no-std", "science::robotics"]
 description = "A typed map of the STMicroelectronics LSM303DLHC E-Compass registers"
 keywords = ["embedded-hal", "lsm303dlhc", "mems", "i2c", "registers"]
