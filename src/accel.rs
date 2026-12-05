@@ -1,6 +1,8 @@
 //! Accelerometer registers.
 
+/// Operations on the byte pairs of the output registers.
 mod conversions;
+/// Enumerations that the register fields use.
 mod types;
 
 pub use types::*;
@@ -16,12 +18,15 @@ use bitfield_struct::bitfield;
 /// the master transmits to the slave with the direction unchanged.
 ///
 /// When the MSB is set to `1`, multiple bytes can be read.
-pub const DEFAULT_DEVICE_ADDRESS: u8 = 0b0011001;
+pub const DEFAULT_DEVICE_ADDRESS: u8 = 0b001_1001;
 
 /// Register addresses specific to the accelerometer sensor.
 ///
 /// See also [`DEFAULT_DEVICE_ADDRESS`].
-#[allow(non_camel_case_types)]
+#[expect(
+    non_camel_case_types,
+    reason = "variants keep the register names of the datasheet"
+)]
 #[derive(Debug, Copy, Clone, PartialEq, Eq)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 #[repr(u8)]
@@ -90,6 +95,11 @@ pub enum RegisterAddress {
 
 impl RegisterAddress {
     /// Returns the address of a register.
+    #[must_use]
+    #[expect(
+        clippy::as_conversions,
+        reason = "a fieldless `#[repr(u8)]` enum casts to `u8` without loss"
+    )]
     pub const fn addr(&self) -> u8 {
         *self as u8
     }
@@ -274,21 +284,21 @@ pub struct ControlRegister5A {
     #[bits(2)]
     __: u8,
 
-    /// Latch interrupt request on INT1_SRC register, with INT1_SRC register cleared
-    /// by reading INT1_SRC itself.
+    /// Latch interrupt request on `INT1_SRC` register, with `INT1_SRC` register cleared
+    /// by reading `INT1_SRC` itself.
     #[bits(1, access = RW)]
     pub lir_int1: bool,
 
-    /// 4D enable: 4D detection is enabled on INT1 when 6D bit on INT1_CFG is set to 1.
+    /// 4D enable: 4D detection is enabled on `INT1` when 6D bit on `INT1_CFG` is set to 1.
     #[bits(1, access = RW)]
     pub d4d_int1: bool,
 
-    /// Latch interrupt request on INT2_SRC register, with INT2_SRC register cleared
-    /// by reading INT2_SRC itself.
+    /// Latch interrupt request on `INT2_SRC` register, with `INT2_SRC` register cleared
+    /// by reading `INT2_SRC` itself.
     #[bits(1, access = RW)]
     pub lir_int2: bool,
 
-    /// 4D enable: 4D detection is enabled on INT2 when 6D bit on INT2_CFG is set to 1.
+    /// 4D enable: 4D detection is enabled on `INT2` when 6D bit on `INT2_CFG` is set to 1.
     #[bits(1, access = RW)]
     pub d4d_int2: bool,
 }
@@ -667,7 +677,7 @@ pub struct Int1SourceRegisterA {
 
 readable_register!(Int1SourceRegisterA, RegisterAddress::INT1_SRC_A);
 
-/// [`INT1_SRC_A`](RegisterAddress::INT1_THS_A) (32h)
+/// [`INT1_THS_A`](RegisterAddress::INT1_THS_A) (32h)
 #[bitfield(u8, order = Msb)]
 #[derive(PartialEq, Eq)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
@@ -795,7 +805,7 @@ pub struct Int2SourceRegisterA {
 
 readable_register!(Int2SourceRegisterA, RegisterAddress::INT2_SRC_A);
 
-/// [`INT2_SRC_A`](RegisterAddress::INT2_THS_A) (36h)
+/// [`INT2_THS_A`](RegisterAddress::INT2_THS_A) (36h)
 #[bitfield(u8, order = Msb)]
 #[derive(PartialEq, Eq)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
@@ -901,7 +911,7 @@ pub struct ClickSourceRegisterA {
     /// Single-click enable.
     ///
     /// * `false` - single-click detection disable
-    /// * `true` - signle-click detection enable
+    /// * `true` - single-click detection enable
     #[bits(1, access = RO)]
     pub sclick: bool,
 
@@ -1009,7 +1019,6 @@ mod tests {
     use super::*;
 
     #[test]
-    #[allow(clippy::unusual_byte_groupings)]
     fn status_register_1a() {
         let reg = ControlRegister1A::new()
             .with_output_data_rate(AccelOdr::Hz400)
@@ -1018,6 +1027,6 @@ mod tests {
             .with_y_enable(true)
             .with_z_enable(true);
 
-        assert_eq!(reg.into_bits(), 0b0111_0_111);
+        assert_eq!(reg.into_bits(), 0b0111_0111);
     }
 }

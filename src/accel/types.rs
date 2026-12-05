@@ -29,11 +29,17 @@ pub enum AccelOdr {
 
 impl AccelOdr {
     /// Converts the value into an `u8`.
+    #[must_use]
+    #[expect(
+        clippy::as_conversions,
+        reason = "a fieldless `#[repr(u8)]` enum casts to `u8` without loss"
+    )]
     pub const fn into_bits(self) -> u8 {
         self as u8
     }
 
     /// Converts the four lowest bits of a register value; `None` for reserved patterns.
+    #[must_use]
     pub const fn try_from_bits(value: u8) -> Option<Self> {
         Some(match value & 0b1111 {
             0b0000 => AccelOdr::Disabled,
@@ -50,6 +56,16 @@ impl AccelOdr {
         })
     }
 
+    /// Decodes a field value for the generated getter.
+    ///
+    /// # Panics
+    ///
+    /// Panics on a reserved bit pattern. Decode untrusted bytes with `TryFromBits` on the
+    /// register first, which rejects them.
+    #[expect(
+        clippy::panic,
+        reason = "the getter documents the panic; `TryFromBits` on the register is the checked path"
+    )]
     pub(crate) const fn from_bits(value: u8) -> Self {
         match Self::try_from_bits(value) {
             Some(odr) => odr,
@@ -75,6 +91,11 @@ pub enum Sensitivity {
 
 impl Sensitivity {
     /// Converts the value into an `u8`.
+    #[must_use]
+    #[expect(
+        clippy::as_conversions,
+        reason = "a fieldless `#[repr(u8)]` enum casts to `u8` without loss"
+    )]
     pub const fn into_bits(self) -> u8 {
         self as u8
     }
@@ -82,6 +103,7 @@ impl Sensitivity {
     /// The sensitivity in milli-g per LSB of the 12-bit output value (datasheet Table 3, `LA_So`).
     ///
     /// The output registers hold this value left-justified; shift the 16-bit reading right by 4.
+    #[must_use]
     pub const fn milli_g_per_lsb(self) -> f32 {
         match self {
             Sensitivity::G1 => 1.0,
@@ -91,6 +113,7 @@ impl Sensitivity {
         }
     }
 
+    /// Decodes a field value for the generated getter. Every pattern of the field is valid.
     pub(crate) const fn from_bits(value: u8) -> Self {
         match value {
             0b00 => Sensitivity::G1,
@@ -112,7 +135,6 @@ pub enum FifoMode {
     /// Bypass the FIFO and store data directly in the output registers.
     Bypass = 0b00,
     /// FIFO mode (`0b01`)
-    #[allow(clippy::upper_case_acronyms)]
     FIFO = 0b01,
     /// Stream mode (`0b10`)
     Stream = 0b10,
@@ -122,10 +144,16 @@ pub enum FifoMode {
 
 impl FifoMode {
     /// Converts the value into an `u8`.
+    #[must_use]
+    #[expect(
+        clippy::as_conversions,
+        reason = "a fieldless `#[repr(u8)]` enum casts to `u8` without loss"
+    )]
     pub const fn into_bits(self) -> u8 {
         self as u8
     }
 
+    /// Decodes a field value for the generated getter. Every pattern of the field is valid.
     pub(crate) const fn from_bits(value: u8) -> Self {
         match value {
             0b00 => FifoMode::Bypass,
@@ -156,10 +184,16 @@ pub enum HighpassFilterMode {
 
 impl HighpassFilterMode {
     /// Converts the value into an `u8`.
+    #[must_use]
+    #[expect(
+        clippy::as_conversions,
+        reason = "a fieldless `#[repr(u8)]` enum casts to `u8` without loss"
+    )]
     pub const fn into_bits(self) -> u8 {
         self as u8
     }
 
+    /// Decodes a field value for the generated getter. Every pattern of the field is valid.
     pub(crate) const fn from_bits(value: u8) -> Self {
         match value {
             0b00 => HighpassFilterMode::NormalWithReset,

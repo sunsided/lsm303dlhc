@@ -2,11 +2,19 @@
 //!
 //! This crate provides a typed map of the LSM303DLHC's I²C registers.
 
-#![deny(missing_docs)]
 #![no_std]
 #![forbid(unsafe_code)]
 // Enables the `doc_cfg` feature when the `docsrs` configuration attribute is defined.
 #![cfg_attr(docsrs, feature(doc_cfg))]
+
+/// Doctests for the code examples in README.md (not part of the API).
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+mod readme_doctests {}
+
+/// Kani proof harnesses (see `task kani`).
+#[cfg(kani)]
+mod verification;
 
 /// Exports commonly used traits.
 pub mod prelude {
@@ -18,6 +26,7 @@ pub mod prelude {
     };
 }
 
+/// Implements the readable register traits for a bitfield register.
 macro_rules! readable_register {
     // Registers in which every bit pattern is valid.
     ($type:ident, $addr:expr) => {
@@ -56,10 +65,20 @@ macro_rules! readable_register {
     };
 }
 
+/// Implements the traits that every register shares: address, conversions and bus access.
 macro_rules! register_common {
     ($type:ident, $addr:expr) => {
         impl $crate::Register for $type {}
         impl $crate::prelude::HardwareRegister<$crate::prelude::R1> for $type {}
+
+        impl hardware_registers::Register<$crate::prelude::RegisterAddress8, $crate::prelude::R1>
+            for $type
+        {
+            type Backing = u8;
+
+            const REGISTER_ADDRESS: $crate::prelude::RegisterAddress8 =
+                $crate::prelude::RegisterAddress8::new(($addr).addr());
+        }
 
         impl
             $crate::prelude::I2CRegister<
@@ -68,12 +87,8 @@ macro_rules! register_common {
                 $crate::prelude::R1,
             > for $type
         {
-            type Backing = u8;
-
             const DEFAULT_DEVICE_ADDRESS: $crate::prelude::DeviceAddress7 =
                 $crate::prelude::DeviceAddress7::new(DEFAULT_DEVICE_ADDRESS);
-            const REGISTER_ADDRESS: $crate::prelude::RegisterAddress8 =
-                $crate::prelude::RegisterAddress8::new(($addr).addr());
         }
 
         impl $crate::prelude::ToBits for $type {
@@ -87,6 +102,7 @@ macro_rules! register_common {
     };
 }
 
+/// Implements the writable register traits on top of [`readable_register!`].
 macro_rules! writable_register {
     ($type:ident, $addr:expr $(, valid = $valid:expr)?) => {
         readable_register!($type, $addr $(, valid = $valid)?);
@@ -102,23 +118,25 @@ macro_rules! byte_pair_add {
             impl core::ops::Add<$high> for $low {
                 type Output = i16;
 
-                fn add(self, hi: $high) -> Self::Output {
-                    i16::from_be_bytes([hi.bits(), self.bits()])
+                fn add(self, high: $high) -> Self::Output {
+                    i16::from_be_bytes([high.bits(), self.bits()])
                 }
             }
 
             impl core::ops::Add<$low> for $high {
                 type Output = i16;
 
-                fn add(self, lo: $low) -> Self::Output {
-                    lo + self
+                fn add(self, low: $low) -> Self::Output {
+                    i16::from_be_bytes([self.bits(), low.bits()])
                 }
             }
         )+
     };
 }
 
+/// Registers of the accelerometer.
 pub mod accel;
+/// Registers of the magnetometer and the temperature sensor.
 pub mod mag;
 
 /// A readable sensor register.

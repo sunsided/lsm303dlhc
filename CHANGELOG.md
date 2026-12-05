@@ -5,6 +5,26 @@ This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- [**breaking**] Migrated to `hardware-registers` 0.5.0. `REGISTER_ADDRESS` and `Backing` now live
+  on `hardware_registers::Register<RegisterAddress8, R1>`, so generic code and tests that read
+  them need that trait in scope (it is not re-exported in the prelude, which exports this
+  crate's own `Register`). `I2CRegister` keeps only `DEFAULT_DEVICE_ADDRESS`.
+
+### Fixed
+
+- Documentation: `INT1_THS_A` and `INT2_THS_A` linked to the wrong register name, and
+  "single-click" had a typo.
+
+### Internal
+
+- Hardened the repository to the standard of `mpu6050`: pedantic and safety-critical clippy
+  lints, `deny.toml`, typos, REUSE, release-plz instead of cargo-release, CI with Kani, fuzz
+  and MSRV jobs, and the `task ci` entry point.
+- Moved the tests to `tests/it/`. Added property tests, a fuzz target and Kani harnesses for
+  the register decoders. README examples run as doctests.
+
 ## [0.2.1] - 2026-11-15
 
 [0.2.1]: https://github.com/sunsided/lsm303dlhc-registers/releases/tag/v0.2.1

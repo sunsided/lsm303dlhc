@@ -25,10 +25,16 @@ pub enum MagOdr {
 
 impl MagOdr {
     /// Converts the value into an `u8`.
+    #[must_use]
+    #[expect(
+        clippy::as_conversions,
+        reason = "a fieldless `#[repr(u8)]` enum casts to `u8` without loss"
+    )]
     pub const fn into_bits(self) -> u8 {
         self as u8
     }
 
+    /// Decodes a field value for the generated getter. Every pattern of the field is valid.
     pub(crate) const fn from_bits(value: u8) -> Self {
         match value {
             0b000 => MagOdr::Hz0_75,
@@ -88,11 +94,17 @@ pub enum MagGain {
 
 impl MagGain {
     /// Converts the value into an `u8`.
+    #[must_use]
+    #[expect(
+        clippy::as_conversions,
+        reason = "a fieldless `#[repr(u8)]` enum casts to `u8` without loss"
+    )]
     pub const fn into_bits(self) -> u8 {
         self as u8
     }
 
     /// The gain of the X and Y axes in LSB per gauss (datasheet Table 75).
+    #[must_use]
     pub const fn lsb_per_gauss_xy(self) -> f32 {
         match self {
             MagGain::Gauss1_3 => 1100.0,
@@ -106,6 +118,7 @@ impl MagGain {
     }
 
     /// The gain of the Z axis in LSB per gauss (datasheet Table 75).
+    #[must_use]
     pub const fn lsb_per_gauss_z(self) -> f32 {
         match self {
             MagGain::Gauss1_3 => 980.0,
@@ -119,6 +132,7 @@ impl MagGain {
     }
 
     /// Converts the three lowest bits of a register value; `None` for reserved patterns.
+    #[must_use]
     pub const fn try_from_bits(value: u8) -> Option<Self> {
         Some(match value & 0b111 {
             0b001 => MagGain::Gauss1_3,
@@ -132,6 +146,16 @@ impl MagGain {
         })
     }
 
+    /// Decodes a field value for the generated getter.
+    ///
+    /// # Panics
+    ///
+    /// Panics on a reserved bit pattern. Decode untrusted bytes with `TryFromBits` on the
+    /// register first, which rejects them.
+    #[expect(
+        clippy::panic,
+        reason = "the getter documents the panic; `TryFromBits` on the register is the checked path"
+    )]
     pub(crate) const fn from_bits(value: u8) -> Self {
         match Self::try_from_bits(value) {
             Some(gain) => gain,

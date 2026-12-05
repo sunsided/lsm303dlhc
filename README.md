@@ -14,38 +14,24 @@
 Provides functions and named fields to read and modify the sensor registers. For example:
 
 ```rust
-fn configure_sensor(sensor: &mut LSM303DLHC) {
-    // configure the accelerometer to operate at 400 Hz
-    sensor.write_register(
-        ControlRegister1A::new()
-            .with_output_data_rate(AccelOdr::Hz400)
-            .with_low_power_enable(false)
-            .with_x_enable(true)
-            .with_y_enable(true)
-            .with_z_enable(true),
-    )?;
+use lsm303dlhc_registers::accel::{AccelOdr, ControlRegister1A};
+use lsm303dlhc_registers::mag::{ConfigurationARegisterM, MagOdr};
+use lsm303dlhc_registers::prelude::*;
 
-    // Reset other accelerometer control registers.
-    sensor.write_register(ControlRegister2A::new())?;
-    sensor.write_register(ControlRegister3A::new())?;
-    sensor.write_register(ControlRegister4A::new())?;
-    sensor.write_register(ControlRegister5A::new())?;
-    sensor.write_register(ControlRegister6A::new())?;
+// Configure the accelerometer to operate at 400 Hz on all three axes.
+let accel = ControlRegister1A::new()
+    .with_output_data_rate(AccelOdr::Hz400)
+    .with_low_power_enable(false)
+    .with_x_enable(true)
+    .with_y_enable(true)
+    .with_z_enable(true);
+assert_eq!(accel.to_bits(), 0b0111_0111);
 
-    // Configure the magnetometer to operate in continuous mode.
-    sensor.write_register(
-        ModeRegisterM::new()
-            .with_sleep_mode(false)
-            .with_single_conversion(false),
-    )?;
-
-    // Enable the temperature sensor.
-    sensor.write_register(
-        ConfigurationARegisterM::new()
-            .with_temp_en(true)
-            .with_data_output_rate(MagOdr::Hz75),
-    )?;
-}
+// Enable the temperature sensor and sample the magnetometer at 75 Hz.
+let mag = ConfigurationARegisterM::new()
+    .with_temp_en(true)
+    .with_data_output_rate(MagOdr::Hz75);
+assert_eq!(mag.to_bits(), 0b1001_1000);
 ```
 
 `ControlRegister1A` and `ConfigurationBRegisterM` have reserved bit patterns. Decode raw values
@@ -71,10 +57,10 @@ Copyright © 2024 Markus Mayer
 
 Triple licensed under your choice of either of:
 
-- European Union Public Licence, Version 1.2, ([LICENSE-EUPL](LICENSE-EUPL)
+- European Union Public Licence, Version 1.2, ([LICENSE-EUPL](https://github.com/sunsided/lsm303dlhc-registers/blob/main/LICENSE-EUPL)
   or https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12)
-- Apache License, Version 2.0, ([LICENSE-APACHE](LICENSE-APACHE) or http://www.apache.org/licenses/LICENSE-2.0)
-- MIT license ([LICENSE-MIT](LICENSE-MIT) or http://opensource.org/licenses/MIT)
+- Apache License, Version 2.0, ([LICENSE-APACHE](https://github.com/sunsided/lsm303dlhc-registers/blob/main/LICENSE-APACHE) or http://www.apache.org/licenses/LICENSE-2.0)
+- MIT license ([LICENSE-MIT](https://github.com/sunsided/lsm303dlhc-registers/blob/main/LICENSE-MIT) or http://opensource.org/licenses/MIT)
 
 This work includes parts of Jorge Aparicio's [lsm303dlhc](https://github.com/japaric/lsm303dlhc) crate,
 made available under MIT and Apache 2.0 licenses.
@@ -88,9 +74,9 @@ made available under MIT and Apache 2.0 licenses.
 
 [docs-link]: https://docs.rs/lsm303dlhc-registers/
 
-[build-image]: https://github.com/sunsided/lsm303dlhc-registers/workflows/Rust/badge.svg
+[build-image]: https://github.com/sunsided/lsm303dlhc-registers/actions/workflows/ci.yml/badge.svg
 
-[build-link]: https://github.com/sunsided/lsm303dlhc-registers/actions
+[build-link]: https://github.com/sunsided/lsm303dlhc-registers/actions/workflows/ci.yml
 
 [safety-image]: https://img.shields.io/badge/unsafe-forbidden-success.svg
 

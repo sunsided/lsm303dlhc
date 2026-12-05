@@ -1,4 +1,4 @@
-use crate::accel::*;
+use crate::accel::{OutXHighA, OutXLowA, OutYHighA, OutYLowA, OutZHighA, OutZLowA};
 
 byte_pair_add!(
     OutXLowA + OutXHighA,

@@ -1,6 +1,8 @@
 //! Magnetometer and Temperature registers.
 
+/// Operations on the byte pairs of the output registers.
 mod conversions;
+/// Enumerations that the register fields use.
 mod types;
 
 use bitfield_struct::bitfield;
@@ -13,7 +15,7 @@ pub use types::*;
 /// The slave address is completed with a Read/Write bit. If the bit is `1` (read), a repeated
 /// `START` (`SR`) condition must be issued after the two sub-address bytes. If the bit is `0` (write)
 /// the master transmits to the slave with the direction unchanged.
-pub const DEFAULT_DEVICE_ADDRESS: u8 = 0b0011110;
+pub const DEFAULT_DEVICE_ADDRESS: u8 = 0b001_1110;
 
 /// The temperature sensitivity of the 12-bit temperature value, in LSB per °C (datasheet Table 4).
 ///
@@ -24,7 +26,10 @@ pub const TEMPERATURE_LSB_PER_CELSIUS: f32 = 8.0;
 /// Register addresses specific to the magnetometer sensor.
 ///
 /// See also [`DEFAULT_DEVICE_ADDRESS`].
-#[allow(non_camel_case_types)]
+#[expect(
+    non_camel_case_types,
+    reason = "variants keep the register names of the datasheet"
+)]
 #[derive(Debug, Copy, Clone, PartialEq, Eq)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 #[repr(u8)]
@@ -63,6 +68,11 @@ pub enum RegisterAddress {
 
 impl RegisterAddress {
     /// Returns the address of a register.
+    #[must_use]
+    #[expect(
+        clippy::as_conversions,
+        reason = "a fieldless `#[repr(u8)]` enum casts to `u8` without loss"
+    )]
     pub const fn addr(&self) -> u8 {
         *self as u8
     }
@@ -338,7 +348,7 @@ readable_register!(StatusRegisterM, RegisterAddress::SR_REG_M);
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub struct IdentificationARegisterM {
     /// Undocumented. Always `01001000`, ASCII `H`.
-    #[bits(8, access = RO, default = 0b01001000_u8)]
+    #[bits(8, access = RO, default = 0b0100_1000_u8)]
     pub value: u8,
 }
 
@@ -353,7 +363,7 @@ readable_register!(IdentificationARegisterM, RegisterAddress::IRA_REG_M);
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub struct IdentificationBRegisterM {
     /// Undocumented. Always `00110100`, ASCII `4`.
-    #[bits(8, access = RO, default = 0b000110100_u8)]
+    #[bits(8, access = RO, default = 0b0011_0100_u8)]
     pub value: u8,
 }
 
@@ -368,7 +378,7 @@ readable_register!(IdentificationBRegisterM, RegisterAddress::IRB_REG_M);
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub struct IdentificationCRegisterM {
     /// Undocumented. Always `00110011`, ASCII `3`.
-    #[bits(8, access = RO, default = 0b00110011_u8)]
+    #[bits(8, access = RO, default = 0b0011_0011_u8)]
     pub value: u8,
 }
 
@@ -418,6 +428,6 @@ mod tests {
     #[test]
     fn cra_defaults() {
         let value = ConfigurationARegisterM::new();
-        assert_eq!(value.into_bits(), 0b0010000);
+        assert_eq!(value.into_bits(), 0b001_0000);
     }
 }

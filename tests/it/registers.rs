@@ -1,8 +1,11 @@
+//! Checks addresses, reserved bit patterns and byte pairs.
+
 use lsm303dlhc_registers::ReservedBitPattern;
 use lsm303dlhc_registers::accel::{AccelOdr, ControlRegister1A, ControlRegister4A};
 use lsm303dlhc_registers::mag::{ConfigurationBRegisterM, MagGain};
 use lsm303dlhc_registers::prelude::*;
 
+/// Checks the default device and register addresses.
 #[test]
 fn addresses() {
     assert_eq!(
@@ -10,7 +13,7 @@ fn addresses() {
         DeviceAddress7::new(0x19)
     );
     assert_eq!(
-        ControlRegister1A::REGISTER_ADDRESS,
+        <ControlRegister1A as hardware_registers::Register<RegisterAddress8, R1>>::REGISTER_ADDRESS,
         RegisterAddress8::new(0x20)
     );
     assert_eq!(
@@ -18,11 +21,12 @@ fn addresses() {
         DeviceAddress7::new(0x1E)
     );
     assert_eq!(
-        ConfigurationBRegisterM::REGISTER_ADDRESS,
+        <ConfigurationBRegisterM as hardware_registers::Register<RegisterAddress8, R1>>::REGISTER_ADDRESS,
         RegisterAddress8::new(0x01)
     );
 }
 
+/// Checks that `CTRL_REG1_A` rejects reserved data rates.
 #[test]
 fn accel_odr_rejects_reserved_patterns() {
     let reg = ControlRegister1A::try_from_bits(0b0111_0111).unwrap();
@@ -35,6 +39,7 @@ fn accel_odr_rejects_reserved_patterns() {
     );
 }
 
+/// Checks that `CRB_REG_M` rejects the reserved gain.
 #[test]
 fn mag_gain_rejects_reserved_pattern() {
     let reg = ConfigurationBRegisterM::try_from_bits(0b1110_0000).unwrap();
@@ -45,6 +50,7 @@ fn mag_gain_rejects_reserved_pattern() {
     );
 }
 
+/// Checks that a register without reserved patterns decodes every byte.
 #[test]
 fn infallible_registers_decode_every_pattern() {
     for bits in 0..=u8::MAX {
@@ -53,6 +59,7 @@ fn infallible_registers_decode_every_pattern() {
     }
 }
 
+/// Checks that low and high bytes combine into a signed word.
 #[test]
 fn byte_pairs_combine_into_i16() {
     use lsm303dlhc_registers::{accel, mag};
