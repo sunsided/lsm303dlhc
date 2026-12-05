@@ -75,12 +75,20 @@ jobs:
         id: check
         # The first release of a crate is published by hand, and re-runs must be harmless.
         run: |
-          status="$(curl -s -o /dev/null -w '%{http_code}' -A "$GITHUB_REPOSITORY publish workflow" \
+          status="$(curl -s --retry 3 -o /dev/null -w '%{http_code}' \
+            -A "$GITHUB_REPOSITORY publish workflow" \
             "https://crates.io/api/v1/crates/$CRATE/$VERSION")"
-          if [ "$status" = 200 ]; then
-            echo "::notice::$CRATE $VERSION is already on crates.io; nothing to publish"
-            echo "published=true" >> "$GITHUB_OUTPUT"
-          fi
+          case "$status" in
+            200)
+              echo "::notice::$CRATE $VERSION is already on crates.io; nothing to publish"
+              echo "published=true" >> "$GITHUB_OUTPUT"
+              ;;
+            404) echo "published=false" >> "$GITHUB_OUTPUT" ;;
+            *)
+              echo "::error::crates.io answered HTTP $status for $CRATE $VERSION; re-run the job"
+              exit 1
+              ;;
+          esac
         env:
           CRATE: ${{ steps.crate.outputs.name }}
           VERSION: ${{ steps.crate.outputs.version }}
